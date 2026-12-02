@@ -1,7 +1,0 @@
-rank_test_score,mean_test_score,std_test_score,mean_fit_time,params
-1,0.9981525695649772,0.0002586239748279616,2.7712363402048745,"{'n_estimators': 300, 'min_samples_leaf': 4, 'max_features': 'log2', 'max_depth': 10}"
-2,0.998112511320912,0.0002683835195949978,1.9844711621602376,"{'n_estimators': 200, 'min_samples_leaf': 1, 'max_features': 'log2', 'max_depth': 10}"
-3,0.9980999334993254,0.00025710755850310603,3.0886693795522056,"{'n_estimators': 300, 'min_samples_leaf': 8, 'max_features': 'sqrt', 'max_depth': 24}"
-4,0.9980949681352448,0.0002787142815791654,4.009281953175862,"{'n_estimators': 400, 'min_samples_leaf': 4, 'max_features': 'log2', 'max_depth': 16}"
-5,0.9980851064028836,0.0002680579248686715,2.0918392340342202,"{'n_estimators': 200, 'min_samples_leaf': 8, 'max_features': 'sqrt', 'max_depth': None}"
-6,0.9978000141408732,0.00034706513201690427,4.6983866691589355,"{'n_estimators': 300, 'min_samples_leaf': 1, 'max_features': 0.4, 'max_depth': 24}"

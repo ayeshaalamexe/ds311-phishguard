@@ -1,13 +1,6 @@
-# PhishGuard runtime and experiment dependencies.
-# Verified with Python 3.14 on Windows; see README for the exact environment.
-streamlit==1.57.0
-pandas==3.0.2
-numpy==2.4.4
-pyarrow==24.0.0
-matplotlib==3.10.9
-plotly==7.0.0
-pillow==12.2.0
-joblib==1.5.3
-scikit-learn==1.8.0
-xgboost==3.4.0
-pytest==8.4.2
+streamlit
+pandas
+numpy
+matplotlib
+joblib
+scikit-learn==1.6.1
