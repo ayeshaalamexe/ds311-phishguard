@@ -1,0 +1,55 @@
+{
+  "generated_at_utc": "2026-12-02T15:46:14.667294+00:00",
+  "seed": 42,
+  "method": "stratified 70/15/15 via two sklearn train_test_split calls on the derived is_phishing target; duplicate URLs removed before splitting",
+  "total": {
+    "rows": 235370,
+    "legitimate": 134850,
+    "phishing": 100520,
+    "legitimate_pct": 57.2928,
+    "phishing_pct": 42.7072
+  },
+  "train": {
+    "rows": 164759,
+    "legitimate": 94395,
+    "phishing": 70364,
+    "legitimate_pct": 57.2928,
+    "phishing_pct": 42.7072
+  },
+  "val": {
+    "rows": 35305,
+    "legitimate": 20227,
+    "phishing": 15078,
+    "legitimate_pct": 57.2922,
+    "phishing_pct": 42.7078
+  },
+  "test": {
+    "rows": 35306,
+    "legitimate": 20228,
+    "phishing": 15078,
+    "legitimate_pct": 57.2934,
+    "phishing_pct": 42.7066
+  },
+  "index_overlap": {
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0
+  },
+  "url_overlap": {
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0
+  },
+  "domain_overlap": {
+    "test_domains": 27312,
+    "test_domains_seen_in_train": 2364,
+    "test_pct_seen_domains": 8.656,
+    "test_rows_whose_domain_seen_in_train": 10270
+  },
+  "saved_files": {
+    "indices": "data\\splits\\split_indices.csv",
+    "train": "data\\splits\\train.parquet",
+    "val": "data\\splits\\val.parquet",
+    "test": "data\\splits\\test.parquet"
+  }
+}

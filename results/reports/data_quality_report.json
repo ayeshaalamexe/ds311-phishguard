@@ -1,0 +1,62 @@
+{
+  "generated_at_utc": "2026-12-02T15:43:40.756049+00:00",
+  "source": "PhiUSIIL Phishing URL Dataset (UCI ML Repository ID 967), CC BY 4.0",
+  "raw_rows": 235795,
+  "raw_columns": 56,
+  "numeric_feature_count": 50,
+  "duplicate_full_rows": 0,
+  "duplicate_url_rows": 425,
+  "unique_urls": 235370,
+  "urls_with_conflicting_labels": 0,
+  "missing_value_columns": {},
+  "missing_value_cells": 0,
+  "infinite_value_columns": {},
+  "label_counts_original": {
+    "0": 100945,
+    "1": 134850
+  },
+  "unknown_label_rows": 0,
+  "per_label_url_length": {
+    "0": {
+      "count": 100945,
+      "url_length_mean": 46.238773589578486,
+      "url_length_median": 34.0,
+      "url_length_max": 6097
+    },
+    "1": {
+      "count": 134850,
+      "url_length_mean": 27.228609566184648,
+      "url_length_median": 27.0,
+      "url_length_max": 58
+    }
+  },
+  "url_length_min": 14,
+  "url_length_max_dataset_column": 6097,
+  "domains_unique": 220086,
+  "empty_url_rows": 0,
+  "urls_without_dot": 0,
+  "label_mapping": {
+    "1": "legitimate",
+    "0": "phishing"
+  },
+  "cleaning": {
+    "policy": "Drop duplicate URL strings, keep first occurrence; preserve original labels; add derived is_phishing target.",
+    "rows_removed_duplicate_urls": 425,
+    "rows_removed_conflicting_labels": 0,
+    "final_rows": 235370,
+    "final_columns": 58,
+    "duplicate_urls_remaining": 0,
+    "missing_values_remaining": 0,
+    "class_counts_final": {
+      "legitimate_label_1": 134850,
+      "phishing_label_0": 100520,
+      "phishing_target_1": 100520,
+      "legitimate_target_0": 134850
+    },
+    "class_percent_final": {
+      "legitimate": 57.2928,
+      "phishing": 42.7072
+    },
+    "unique_registered_domains": 170468
+  }
+}

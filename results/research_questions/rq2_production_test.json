@@ -1,0 +1,12 @@
+{
+  "model": "Ensemble (XGB + char TF-IDF)",
+  "evaluation_set": "test (one-shot)",
+  "roc_auc": 0.9994750748746424,
+  "pr_auc": 0.9995707045775404,
+  "precision": 0.9991363273983523,
+  "recall": 0.9974134500596896,
+  "f1": 0.9982741453700631,
+  "threshold": 0.09,
+  "missed_phish_per_1000": 2.586549940310386,
+  "false_alarms_per_1000": 0.6426735218508998
+}

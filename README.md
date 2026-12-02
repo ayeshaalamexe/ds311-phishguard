@@ -1,67 +1,218 @@
-# ds311-phishguard
+# PhishGuard — AI-Powered Phishing URL Detection
 
-DS-311 Data Mining project: PhishGuard, Phishing URL Miner
+**DS-311 Data Mining · Group 4 · BS Artificial Intelligence, Semester 5 · NUST**
 
-## Team and Contribution Log
+Ayesha Alam · Sara Ilyas · Muhammad Hassaan Adil
 
-* Ayesha: Data lead
-* Sara: Mining lead
-* Hassaan: Product lead
+PhishGuard is an end-to-end data-mining project that detects phishing URLs from the
+**URL string alone**. It never opens, resolves, scrapes or screenshots a submitted link.
+The repository contains the full reproducible pipeline, the trained model, a Netflix-style
+Streamlit application and every experiment behind the report.
 
-## Data Lead (Ayesha): cleaning, EDA, leakage scan
+![PhishGuard scanning a suspicious URL](docs/screenshots/scanner.png)
 
-Notebook: `notebooks/02_data_lead.ipynb` (runs top to bottom in Colab, seed 42). Outputs are in `data/` and `results/`.
+## Why this project
 
-**Method:**
-- Loaded the PhiUSIIL dataset (UCI ID 967): 235,795 rows x 55 columns, no missing values.
-- Duplicates: 0 duplicate rows but 425 duplicate URLs (all phishing, none with conflicting labels). Removed them, keeping the first: 235,370 rows (134,850 legitimate, 100,520 phishing, i.e. 57.3% / 42.7%).
-- Columns: 4 text (`URL`, `Domain`, `TLD`, `Title`) and 50 numeric features. 19 of them can be computed from the URL alone (`results/feature_table.csv`).
-- EDA: class means per feature, histograms, correlation heatmap (only 2 pairs above 0.9), Mann-Whitney test on URL length.
-- Leakage scan: depth-3 decision tree on every single feature, 5-fold CV AUC; suspects are features above 0.95 (`results/leakage_scan.csv`).
-- Baselines: decision tree (max_depth = 5), 80/20 stratified split.
+Phishing sites imitate trusted brands to steal credentials and money. Many detectors need
+page content, which means visiting a risky site. PhishGuard asks a narrower, safer question:
+can a lightweight model flag a new URL from its characters alone? The answer is yes on the
+PhiUSIIL benchmark, with important caveats about dataset template leakage and adversarial
+fragility that are documented rather than hidden.
 
-**Main results:**
-- Phishing URLs are longer (median 34 vs 26 characters, p < 0.001) and contain more digits (4.3 vs 0.05 on average).
-- 7 leakage suspects found: `URLSimilarityIndex`, `LineOfCode`, `NoOfExternalRef`, `NoOfImage`, `NoOfJS`, `NoOfSelfRef`, `NoOfCSS`.
-- Decision tree on all 50 features scores 1.0 (leakage). With the 7 suspects removed (43 features): accuracy 0.9860, ROC-AUC 0.9952. URL-only (19 features): accuracy 0.9806, ROC-AUC 0.9903.
-- Removing `IsHTTPS` from the URL-only set drops CV AUC from 0.9907 to 0.8556, so HTTPS is a very strong signal in this data.
-- All legitimate URLs use HTTPS, compared with 49% of phishing URLs.
+## Dataset
 
-**Limitations:** The leakage threshold (0.95) is my choice; single-feature scans can miss features that leak only in combination; `data_dictionary.csv` still has an empty "meaning" column.
+- **PhiUSIIL Phishing URL Dataset**, UCI Machine Learning Repository ID 967, CC BY 4.0.
+- Raw: **235,795 rows × 56 columns**, 54 features plus the label.
+- After removing **425 duplicate URLs** (none with conflicting labels):
+  **235,370 rows** — **134,850 legitimate** and
+  **100,520 phishing**.
+- Original target: 1 = legitimate, 0 = phishing. The original `label` is preserved;
+  `is_phishing = 1 - label` is an explicit derived modelling target.
 
-## Mining Lead (Sara): feature selection, model comparison, leakage check, clustering
+## Reproducible split
 
-Notebook: `notebooks/03\_mining\_lead.ipynb` (runs top to bottom in Colab, seed 42). Outputs are in `results/`.
+| Partition | Rows | Legitimate | Phishing |
+|---|---:|---:|---:|
+| Train (70%) | 164,759 | 94,395 | 70,364 |
+| Validation (15%) | 35,305 | 20,227 | 15,078 |
+| Test (15%) | 35,306 | 20,228 | 15,078 |
 
-**Method (43 features left after removing 7 leakage suspects; 19 are URL-only):**
+Seed **42**, stratified on the phishing target, duplicate URLs removed before splitting.
+Index and URL overlap between partitions is **zero**. A separate domain-grouped split tests
+generalisation to unseen registered domains. The test set is opened exactly once, after the
+model, ensemble weight and threshold are frozen on validation.
 
-* Feature selection: mutual information, chi-square and random forest importance, combined by average rank (`results/feature\_ranking.csv`, `results/topk\_curve.csv`).
-* Models: decision tree and Naive Bayes baselines vs random forest, gradient boosting and SVM, stratified 5-fold CV with scaling inside a Pipeline (`results/model\_comparison.csv`). SVM used a 10,000-row stratified sample because it is slow; the other models used 50,000 rows.
-* Leakage check: with/without suspect features, with/without IsHTTPS, and domain-grouped CV (`results/leakage\_check.csv`).
-* Clustering: K-means on the 19 URL features of phishing URLs, standardised and clipped to +/-3, k chosen by silhouette (`results/cluster\_profiles.csv`).
+## Pipeline
 
-**Main results (5-fold CV):**
+```
+Raw CSV
+  → data quality audit + duplicate-URL removal
+  → stratified 70/15/15 split (saved indices)
+  → EDA + hypothesis tests
+  → feature engineering (45 offline URL-string features)
+  → feature ranking (MI, chi-square, random forest) + RQ1
+  → model zoo + 5-fold CV + tuning
+  → leakage-controlled / URL-only / full comparisons (RQ2)
+  → final model + validation threshold
+  → one-shot test evaluation
+  → adversarial robustness (RQ3) + K-means clustering
+  → Streamlit app
+```
 
-* Top 8 URL-only features, random forest: ROC-AUC 0.9973, phishing recall 0.9927.
-* URL-only gradient boosting (19 features): AUC 0.998, about 5.6 missed phishing URLs and 0.9 false alarms per 1,000.
-* Decision tree (URL-only) misses about 41 per 1,000 and Naive Bayes about 234 per 1,000.
-* Domain-grouped CV gave almost the same scores as normal CV. Few domains repeat in the data, so this test is limited.
-* Page-content features still reach AUC 1.000 after removing the 7 suspects, so the URL-only score is the fair headline.
-* Phishing URLs form 3 loose groups (silhouette 0.245): short plain HTTP URLs, medium HTTPS URLs, very long parameter-heavy URLs.
-* Tuning (URL-only): number of trees barely matters (AUC about 0.998); tree depth matters (RF depth 5 misses about 18 per 1,000, unlimited depth about 5.6). Gradient boosting is stable across learning rates and iterations.
-* Error analysis: out-of-fold gradient boosting missed 120 of 21,354 phishing URLs; the missed ones look like short ordinary HTTPS homepages (`results/missed\_phishing\_examples.csv`).
-* Naive Bayes recall is 0.44 unscaled and 0.82 scaled, so scaling explains the gap to the proposal's 0.41.
-* Saved model: `models/url\_only\_gb.joblib` (gradient boosting on the 19 URL features, features in `models/url\_only\_features.json`), trained on all cleaned rows; its performance is the cross-validation score, not a score on its own training data.
+## Models actually trained
 
-**Limitations:** the dataset is easy (legitimate URLs are mostly short homepages), cluster structure is weak, and clusters were not checked against real campaigns.
-# Product Lead (Hassaan): URL-text model, robustness test and app
+- Baselines: decision tree, Gaussian naive Bayes.
+- Advanced: logistic regression, random forest, gradient boosting,
+  histogram gradient boosting, XGBoost, RBF SVM (10k stratified sample).
+- Text: character TF-IDF (3,5) + logistic regression, character TF-IDF (3,6) + linear SVM,
+  handcrafted features + character n-grams + logistic regression.
+- Hyperparameter tuning: randomized search for XGBoost and random forest on training data only.
+- LightGBM was not installed in the environment; this is stated rather than claimed.
 
-Notebook: `notebooks/04\_product\_lead.ipynb` (runs top to bottom in Colab, seed 42). Files are in `product/`.
-URL-text model on 33 features built from the raw URL string; model used in the app: \*\*both\*\*.
-5-fold CV: ROC-AUC 0.9990, phishing recall 0.9956, about 4.4 missed phishing and 0.0 false alarms per 1,000.
-Robustness: worst change is "force https" (65.4% of phishing still caught).
-Run the app: `pip install -r product/requirements.txt` then `streamlit run product/app.py`.
-URLs are only treated as text and are never opened.
+## Final model and test results
 
+Selected on validation: **Ensemble (XGB + char TF-IDF)**
 
+| Test metric | Value |
+|---|---:|
+| Accuracy | 99.85% |
+| Phishing precision | 99.91% |
+| Phishing recall | 99.74% |
+| F1 | 99.83% |
+| ROC-AUC | 0.9995 |
+| PR-AUC | 0.9996 |
+| Threshold | 0.090 |
+| Missed phishing / 1,000 | 2.59 |
+| False alarms / 1,000 | 0.64 |
 
+The threshold maximises F2 on validation, weighting phishing recall twice as heavily as precision.
+A score below the threshold is **not** proof that a website is safe.
+
+## Research questions
+
+### RQ1 — How few features are needed?
+
+The minimal subset that stays within 0.002 ROC-AUC and one percentage point of recall of the
+best configuration is **10 URL-text features**. The top five
+are `path_length, num_digits, num_slashes, longest_digit_run, has_www`. See
+`results/research_questions/rq1_feature_count.csv`.
+
+### RQ2 — Can URL-only match page-content?
+
+The comparison is in `results/research_questions/rq2_model_comparison.csv`. URL-only performance
+is close to the leakage-controlled page-content model on this dataset, but the result is an
+upper bound: PhiUSIIL's legitimate URLs are unusually homogeneous, and page-content features
+are measured after a visit. The deployed model is URL-only by design.
+
+### RQ3 — How robust is it?
+
+Worst registered-domain-preserving transformation: **Force HTTPS**, evasion rate
+**60.09%**. Mean evasion across registered-domain-preserving
+transformations: **3.80%**.
+Chained evasion:
+**0.00%**. See
+`results/research_questions/rq3_transformations_with_combined.csv`.
+
+## Clustering
+
+K-means on phishing URLs chose **k = 3** with silhouette
+**0.242** (best silhouette at k =
+3). Clusters are descriptive patterns, not ground-truth
+campaign categories. See `results/research_questions/clustering_profiles_compact.csv`.
+
+## Streamlit application
+
+The app is a dark, Netflix-inspired dashboard with four views:
+
+1. **Scanner** — URL input, animated risk ring, probability bars, risk band, feature-level
+   explanations, character n-gram evidence, URL anatomy, suspicious-character flags,
+   recommendations and session history.
+2. **Threat intelligence** — dataset KPIs, class balance, URL-length and HTTPS evidence,
+   model zoo, feature ranking and cluster explorer.
+3. **Model lab** — split integrity, threshold curve, leakage audit and candidate comparison.
+4. **Research notes** — evidence-based answers to RQ1–RQ3 and honest limitations.
+
+Safety: URLs are parsed as strings, escaped before rendering, never rendered as active links,
+and never opened. No HTTP requests or DNS lookups are made.
+
+![PhishGuard dashboard](docs/screenshots/dashboard.png)
+
+## Installation
+
+```bash
+git clone https://github.com/ayeshaalamexe/ds311-phishguard.git
+cd ds311-phishguard
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Place the raw dataset at `data/raw/PhiUSIIL_Phishing_URL_Dataset.csv` (UCI ID 967),
+then run the pipeline:
+
+```bash
+python run.py all       # full reproducible pipeline
+python run.py app       # Streamlit app at http://localhost:8501
+python run.py test      # pytest suite
+```
+
+The app loads `models/final_model.joblib`; it never trains at startup.
+
+## Repository layout
+
+```
+app/                  Streamlit application, predictor wrapper, explanations
+src/                  cleaning, EDA, feature selection, training, evaluation,
+                      adversarial tests, clustering, inference, report generation
+data/raw/             original dataset (not committed if large)
+data/processed/       cleaned parquet + URL-string feature cache
+data/splits/          train/val/test parquet and saved indices
+models/               final bundle, metadata, threshold, feature config
+results/figures/      publication-quality plots
+results/metrics/      metrics, statistical tests, threshold tables
+results/research_questions/  RQ1, RQ2, RQ3 and clustering outputs
+results/reports/      data-quality, split and experiment reports
+tests/                pytest suite
+notebooks/            presentation notebooks for each phase
+report/               academic report
+run.py                command-line entry point
+```
+
+## Limitations
+
+- **Template sensitivity.** The legitimate class is dominated by bare `https://www.domain`
+  home pages. Deep links and query-heavy URLs differ from that template and can score higher.
+- **Dataset age.** PhiUSIIL is a 2024 snapshot; phishing infrastructure changes quickly.
+- **No live intelligence.** No DNS, certificate, redirect or blocklist checks.
+- **Adversarial fragility.** Small URL edits can change the score; RQ3 quantifies this.
+- **Label source.** Labels come from the public dataset and were not independently re-verified.
+- **Not a safety guarantee.** Use PhishGuard as an explainable second opinion, not a replacement
+  for browser protection, MFA or organisational controls.
+
+## Team contributions
+
+| Member | Role | Contributions |
+|---|---|---|
+| Ayesha Alam | Data lead | Data acquisition and quality audit, duplicate policy, EDA, hypothesis tests, baseline models, data dictionary |
+| Sara Ilyas | Mining lead | Feature selection, model comparison, cross-validation, leakage investigation, clustering, error analysis |
+| Muhammad Hassaan Adil | Product lead | URL-text model, adversarial robustness, Streamlit application, dashboard, report integration |
+
+Prior team notebooks and outputs are preserved in `notebooks/`, `data/`, `results/` and
+`docs/archive/`. The new pipeline reuses their valid findings and extends the evaluation to a
+strict 70/15/15 protocol with a single untouched test evaluation.
+
+## AI-use disclosure
+
+Generative-AI assistance was used to help implement and document the pipeline. Every result in
+this repository is produced by the committed code and saved artifacts; no metric is fabricated.
+All team members remain responsible for understanding and defending every line during the viva.
+
+## References
+
+- PhiUSIIL Phishing URL Dataset, UCI Machine Learning Repository, ID 967, CC BY 4.0.
+- Pedregosa et al. (2011). Scikit-learn: Machine Learning in Python. JMLR.
+- Chen & Guestrin (2016). XGBoost: A Scalable Tree Boosting System. KDD.
+- Breiman (2001). Random Forests. Machine Learning.
+- Lundberg & Lee (2017). A Unified Approach to Interpreting Model Predictions. NeurIPS.
+- Streamlit documentation, https://docs.streamlit.io.

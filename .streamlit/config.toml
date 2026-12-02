@@ -1,0 +1,33 @@
+[theme]
+base = "dark"
+primaryColor = "#E50914"
+backgroundColor = "#08080B"
+secondaryBackgroundColor = "#141419"
+textColor = "#F5F5F7"
+linkColor = "#FF4D57"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+headingFont = "'Bebas Neue':https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+baseRadius = "14px"
+buttonRadius = "12px"
+showWidgetBorder = true
+showSidebarBorder = false
+borderColor = "#2A2A33"
+dataframeBorderColor = "#2A2A33"
+dataframeHeaderBackgroundColor = "#1B1B22"
+redColor = "#E50914"
+greenColor = "#2BD9A4"
+blueColor = "#5B8DEF"
+orangeColor = "#FFB020"
+chartCategoricalColors = ["#E50914", "#5B8DEF", "#2BD9A4", "#FFB020", "#A78BFA", "#F472B6"]
+
+[theme.sidebar]
+backgroundColor = "#0C0C10"
+secondaryBackgroundColor = "#141419"
+textColor = "#F5F5F7"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
