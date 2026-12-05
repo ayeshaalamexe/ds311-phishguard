@@ -1,0 +1,16 @@
+feature,single_feature_cv_auc
+URLSimilarityIndex,0.9960
+LineOfCode,0.9896
+NoOfExternalRef,0.9871
+NoOfImage,0.9806
+NoOfJS,0.9735
+NoOfSelfRef,0.9714
+NoOfCSS,0.9561
+HasSocialNet,0.8964
+HasCopyrightInfo,0.8753
+LargestLineLength,0.8529
+HasDescription,0.8469
+NoOfOtherSpecialCharsInURL,0.8244
+SpacialCharRatioInURL,0.8060
+DomainTitleMatchScore,0.7991
+HasSubmitButton,0.7896
