@@ -1,7 +1,0 @@
-split,model,feature_set,n_features,accuracy,precision_phishing,recall_phishing,f1_phishing,roc_auc
-validation,Decision Tree (depth 5),All numeric,50,1.0000,1.0000,1.0000,1.0000,1.0000
-validation,Decision Tree (depth 5),No leakage suspects,43,0.9858,0.9849,0.9818,0.9834,0.9956
-validation,Decision Tree (depth 5),URL-only,19,0.9819,0.9940,0.9634,0.9785,0.9908
-validation,Naive Bayes,No leakage suspects,43,0.7400,0.9660,0.4055,0.5712,0.9015
-validation,Naive Bayes,URL-only,19,0.9219,0.9884,0.8268,0.9004,0.9892
-test,Decision Tree (depth 5) - CHOSEN,URL-only,19,0.9811,0.9937,0.9619,0.9776,0.9902
