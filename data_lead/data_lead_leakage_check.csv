@@ -1,7 +1,0 @@
-feature_set,cv_auc_decision_tree
-All numeric features,1.0000
-Without URLSimilarityIndex,0.9972
-Without all suspects,0.9953
-URL-only features,0.9909
-URL-only with IsHTTPS,0.9909
-URL-only without IsHTTPS,0.8553
