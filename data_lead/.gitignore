@@ -1,0 +1,17 @@
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Large generated data (regenerate by running the notebook)
+clean_data.csv
+train_set.csv
+validation_set.csv
+test_set.csv
