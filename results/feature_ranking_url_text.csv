@@ -8,7 +8,7 @@ num_other_special,Other special characters,0.19962447651584014
 special_ratio,"Share of non-letter, non-digit characters",0.1897890832361684
 digit_ratio,Share of digits,0.1733933278527584
 num_digits,Number of digits,0.1732010047212187
-entropy,Randomness of characters (entropy),0.16802582676659417
+entropy,Randomness of characters (entropy),0.16803201724278471
 longest_digit_run,Longest run of digits,0.16413887401081761
 url_length,URL length,0.16167176961610719
 num_digits_in_host,Digits in the domain,0.11452476642877985
