@@ -869,8 +869,9 @@ def analytics_models():
         ax.set_ylabel("density", color=t["muted"])
         ax.tick_params(colors=t["muted"])
         for sp in ax.spines.values():
-            sp.set_color(t["grid"])
-        leg = ax.legend(facecolor="none", edgecolor=t["grid"])
+            sp.set_color(t["muted"])
+            sp.set_alpha(0.35)
+        leg = ax.legend(facecolor="none", edgecolor=t["muted"])
         for txt in leg.get_texts():
             txt.set_color(t["text"])
         st.pyplot(fig, transparent=True)
